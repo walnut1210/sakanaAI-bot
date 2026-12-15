@@ -26,7 +26,7 @@ MODEL_NAME = "sakana-namazu"
 # Keep the most recent 20 messages (10 user/assistant turns).
 MAX_HISTORY_MESSAGES = 20
 MAX_QUESTION_LENGTH = 4000
-DISCORD_MESSAGE_LIMIT = 1900
+DISCORD_MESSAGE_LIMIT = 1850
 MAX_COMPLETION_TOKENS = 2048
 
 BASE_DIR = Path(__file__).resolve().parent
@@ -47,6 +47,13 @@ logging.basicConfig(
     format="[%(asctime)s] [%(levelname)s] %(name)s: %(message)s",
 )
 logger = logging.getLogger("sakana-ai-bot")
+
+BRAND_TEXT = "Made by @.walnu_"
+
+
+def brand_text(value: str) -> str:
+    text = str(value)
+    return text if BRAND_TEXT in text else f"{text}\\n\\n{BRAND_TEXT}"
 
 
 # --------------------------------------------------
@@ -199,9 +206,9 @@ async def send_long_response(
 
     for index, chunk in enumerate(chunks):
         if index == 0:
-            await interaction.followup.send(chunk, ephemeral=True)
+            await interaction.followup.send(brand_text(brand_text(chunk)), ephemeral=True)
         else:
-            await interaction.followup.send(chunk, ephemeral=True)
+            await interaction.followup.send(brand_text(chunk), ephemeral=True)
 
 
 # --------------------------------------------------
@@ -233,14 +240,14 @@ async def ai_command(
 ) -> None:
     if not question.strip():
         await interaction.response.send_message(
-            "質問を入力してください。",
+            brand_text("質問を入力してください。"),
             ephemeral=True,
         )
         return
 
     if len(question) > MAX_QUESTION_LENGTH:
         await interaction.response.send_message(
-            f"質問は{MAX_QUESTION_LENGTH}文字以内にしてください。",
+            brand_text(f"質問は{MAX_QUESTION_LENGTH}文字以内にしてください。"),
             ephemeral=True,
         )
         return
@@ -268,12 +275,12 @@ async def ai_command(
                     "少し時間をおいてから再度お試しください。"
                 )
 
-            await interaction.followup.send(message, ephemeral=True)
+            await interaction.followup.send(brand_text(message), ephemeral=True)
 
         except APIConnectionError:
             logger.exception("Could not connect to Sakana API.")
             await interaction.followup.send(
-                "Sakana AI APIに接続できませんでした。時間をおいて再度お試しください。",
+                brand_text("Sakana AI APIに接続できませんでした。時間をおいて再度お試しください。"),
                 ephemeral=True,
             )
 
@@ -284,14 +291,14 @@ async def ai_command(
                 error.message,
             )
             await interaction.followup.send(
-                f"Sakana AI APIでエラーが発生しました（HTTP {error.status_code}）。",
+                brand_text(f"Sakana AI APIでエラーが発生しました（HTTP {error.status_code}）。"),
                 ephemeral=True,
             )
 
         except Exception:
             logger.exception("Unexpected error while processing /ai.")
             await interaction.followup.send(
-                "処理中に予期しないエラーが発生しました。管理者はBotのログを確認してください。",
+                brand_text("処理中に予期しないエラーが発生しました。管理者はBotのログを確認してください。"),
                 ephemeral=True,
             )
 
@@ -303,7 +310,7 @@ async def ai_reset_command(interaction: discord.Interaction) -> None:
         delete_history(interaction.user.id)
 
     await interaction.response.send_message(
-        "あなたの会話履歴を削除しました。",
+        brand_text("あなたの会話履歴を削除しました。"),
         ephemeral=True,
     )
 
@@ -311,10 +318,10 @@ async def ai_reset_command(interaction: discord.Interaction) -> None:
 @bot.tree.command(name="ai-info", description="AIモデルの情報を表示します。")
 async def ai_info_command(interaction: discord.Interaction) -> None:
     await interaction.response.send_message(
-        f"**AIモデル:** {MODEL_NAME}\n"
+        brand_text(f"**AIモデル:** {MODEL_NAME}\n"
         f"**API:** Sakana AI\n"
         "**会話履歴:** Discordユーザーごとに保存（全サーバー共通）\n"
-        f"**保存上限:** 最新{MAX_HISTORY_MESSAGES}メッセージ",
+        f"**保存上限:** 最新{MAX_HISTORY_MESSAGES}メッセージ"),
         ephemeral=True,
     )
 
