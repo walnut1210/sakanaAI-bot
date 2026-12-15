@@ -206,7 +206,7 @@ async def send_long_response(
 
     for index, chunk in enumerate(chunks):
         if index == 0:
-            await interaction.followup.send(brand_text(brand_text(chunk)), ephemeral=True)
+            await interaction.followup.send(brand_text(chunk), ephemeral=True)
         else:
             await interaction.followup.send(brand_text(chunk), ephemeral=True)
 
