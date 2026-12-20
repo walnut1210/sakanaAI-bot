@@ -48,7 +48,7 @@ logging.basicConfig(
 )
 logger = logging.getLogger("sakana-ai-bot")
 
-BRAND_TEXT = "Made by @.walnu_"
+BRAND_TEXT = "Made by @.walnut_"
 
 
 def brand_text(value: str) -> str:
